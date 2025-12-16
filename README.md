@@ -1,59 +1,97 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# 🏥 Backend de Intranet Administrativa CESFAM Santa Rosa
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**Repositorio del Proyecto:** [https://github.com/MatiasAlfaro99/BackendConsultorio/](https://github.com/MatiasAlfaro99/BackendConsultorio/)
 
-## About Laravel
+Este repositorio contiene la implementación del API RESTful que sirve como el cerebro del sistema de intranet administrativa para el Centro de Salud Familiar (CESFAM) Santa Rosa. El enfoque principal del Backend es la **automatización de la gestión de recursos humanos** (solicitudes de permiso, saldos de días) y la **centralización segura de la gestión documental**.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## 💻 Stack Tecnológico
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+La arquitectura Backend está diseñada bajo el principio de **separación de responsabilidades** (API RESTful + SPA) para garantizar velocidad, seguridad y mantenibilidad.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+| Componente | Tecnología | Versión | Propósito |
+| :--- | :--- | :--- | :--- |
+| **Framework** | **Laravel** | 12 | Manejo de la lógica de negocio, rutas y autenticación. |
+| **Lenguaje** | **PHP** | 8.5 | Base del desarrollo, elegido por su robustez y facilidad de mantenimiento. |
+| **Base de Datos** | **PostgreSQL** | N/A | Almacenamiento crítico de documentos, usuarios y registros de solicitudes. |
+| **ORM** | **Eloquent** | N/A | Uso exclusivo para las consultas a la base de datos, eliminando el riesgo de inyección SQL. |
+| **Contenedorización** | **Docker** y **Docker Compose** | N/A | Entorno de desarrollo/despliegue consistente y reproducible. |
 
-## Learning Laravel
+## ✨ Funcionalidades Clave del Backend (Requisitos Funcionales)
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+El Backend implementa la lógica de negocio detrás de las funcionalidades críticas del CESFAM:
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+1.  **Gestión de Saldos y Reglas de Días Hábiles (RF1)**:
+    * Calcula y gestiona el saldo de días administrativos y feriados legales.
+    * Aplica la lógica de negocio esencial: el conteo solo considera días hábiles (Lunes a Viernes), excluyendo fines de semana y feriados nacionales.
+    * Permite a la Dirección gestionar y modificar estos saldos.
+2.  **Flujo de Aprobación Jerárquica de Solicitudes (RF4)**:
+    * Implementa un flujo de aprobación de **tres niveles**: Funcionario $\rightarrow$ Jefatura/Subdirección $\rightarrow$ Dirección.
+    * Automatiza el proceso de RR.HH., reemplazando documentos físicos por un flujo de trabajo digital.
+3.  **Gestión Centralizada y Segura de Documentos (RF2)**:
+    * Permite a los roles de Dirección o Jefatura subir, eliminar y categorizar documentos (Circulares, Protocolos).
+    * Asegura el almacenamiento en una **ruta privada y segura** del servidor (fuera de carpetas públicas).
 
-## Laravel Sponsors
+## 🛡️ Seguridad y Roles (RBAC)
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+La seguridad es gestionada en dos pilares:
 
-### Premium Partners
+### 1. Control de Acceso Basado en Roles (RBAC)
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+Se implementó un sistema riguroso para reflejar la jerarquía interna y garantizar que cada usuario solo acceda a las funciones correspondientes a su nivel de responsabilidad.
 
-## Contributing
+| Rol | Responsabilidades Clave del Backend |
+| :--- | :--- |
+| **Funcionario** | Crear solicitudes de permiso, ver su saldo de días. |
+| **Jefatura** | Revisar y realizar la **primera aprobación** o rechazo de solicitudes a su cargo. |
+| **Subdirección** | Puede crear eventos y comunicados, y es el único nivel que puede emitir licencias. |
+| **Dirección** | **Aprobación final** de solicitudes (dispara el descuento de días del saldo), gestión completa de saldos de días y repositorio documental. |
+| **Administrador** | Acceso total (Pensado para la producción). |
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### 2. Mecanismos de Seguridad Adicionales
 
-## Code of Conduct
+* **Autenticación**: Comunicación protegida mediante **Tokens (JWT)**, donde cada acción requiere un "pase digital" único tras el inicio de sesión.
+* **Prevención de Inyección SQL**: Todas las consultas a la BD se realizan exclusivamente mediante el ORM **Eloquent** y el Query Builder de Laravel.
+* **Validación de Datos**: Uso de **Form Requests** para validar la información de entrada de manera obligatoria, garantizando que los datos estén limpios antes de ser procesados.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## 🧱 Arquitectura y Mantenibilidad
 
-## Security Vulnerabilities
+El código interno se construyó priorizando la mantenibilidad a largo plazo y el principio de "separar las tareas".
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### Patrón Service Layer
 
-## License
+* **Controladores Livianos**: Los Controladores solo reciben el pedido del Frontend.
+* **Servicios Especializados**: Toda la lógica de negocio pesada (como el cálculo preciso de días hábiles o la lógica de la aprobación de solicitudes) se delegó a una capa de "Servicios" (`CalculoService.php`, `SolicitudService.php`, etc.).
+* **Ventaja**: Si una regla administrativa cambia, solo se modifica el Servicio específico, reduciendo drásticamente el riesgo de romper otras funciones.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### Gestión Ordenada de Datos (DTOs)
+
+* **Form Requests**: Validan la información que **ingresa** al sistema.
+* **DTOs / API Resources**: Estandarizan la información que el sistema **envía** de vuelta al Frontend, asegurando que la interfaz sepa exactamente qué está recibiendo.
+
+## 🚀 Despliegue y Ejecución
+
+El despliegue está diseñado para ser totalmente reproducible gracias a Docker.
+
+### Requisitos
+
+* Docker y Docker Compose.
+
+### Puesta en Marcha (Entorno Local)
+
+1.  Clonar el repositorio:
+    ```bash
+    git clone [https://github.com/MatiasAlfaro99/BackendConsultorio/](https://github.com/MatiasAlfaro99/BackendConsultorio/)
+    cd BackendConsultorio
+    ```
+2.  Configurar las variables de entorno:
+    * Crear el archivo `.env` a partir del `.env.example`.
+    * Configurar las variables de la base de datos (PostgreSQL).
+3.  Levantar el Stack completo (Backend y BD):
+    ```bash
+    docker compose up -d
+    ```
+    *(Un único comando levanta todos los servicios, eliminando configuraciones manuales complejas).*
+
+### Persistencia de Datos
+
+Para asegurar que los archivos subidos (circulares, licencias) no se pierdan al actualizar o reiniciar los contenedores Docker, se implementa un **Volumen Mapeado (Docker Volume)**. Este sincroniza el directorio privado de almacenamiento de Laravel con una carpeta en el disco del servidor host.
